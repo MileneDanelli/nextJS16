@@ -1,6 +1,33 @@
-import { login } from "./actions";
+"use client";
+import { signIn } from "next-auth/react";
+import { useState } from "react";
 
 export default function Home() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    const result = await signIn("credentials", {
+      email,
+      password,
+      callbackUrl: "/dashboard",
+      redirect: false,
+    });
+
+    if (!result || result.error) {
+      setError("Invalid email or password");
+      return;
+    }
+
+    if (result.url) {
+      window.location.href = result.url;
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex items-center justify-center p-4">
       {/* Animated background elements */}
@@ -16,26 +43,41 @@ export default function Home() {
             <p className="text-brand text-sm">Sign in to your account</p>
           </div>
 
-          <form action={login} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <input 
-                name="email" 
-                placeholder="Enter your email" 
+              <input
+                name="email"
+                placeholder="Enter your email"
                 type="email"
                 required
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 className="w-full input-field focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
               />
             </div>
-            <button 
+            <div>
+              <input
+                name="password"
+                placeholder="Enter your password"
+                type="password"
+                required
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="w-full input-field focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+              />
+            </div>
+            <button
               type="submit"
               className="w-full btn-primary hover:brightness-110 transition duration-300 transform hover:scale-105 active:scale-95 hover:shadow-brand/50"
             >
               Sign In
             </button>
+
+            {error ? <p className="text-red-400 text-sm text-center">{error}</p> : null}
           </form>
 
           <p className="text-center text-gray-400 text-sm mt-6">
-            No account? <span className="text-brand">Sign up</span>
+            Don&apos;t have an account? <a href="/register" className="text-brand underline">Register</a>
           </p>
         </div>
       </div>
